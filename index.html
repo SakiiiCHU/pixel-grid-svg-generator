@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aligned Pixel Grid SVG Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      color: #222;
+    }
+
+    .wrap {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #d8d8d8;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .preview-panel {
+      width: 380px;
+      min-height: 420px;
+    }
+
+    .source-panel {
+      flex: 1;
+      min-width: 700px;
+      min-height: 420px;
+    }
+
+    h2 {
+      margin: 0 0 22px;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: #444;
+    }
+
+    #preview {
+      width: 240px;
+      height: 240px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+    }
+
+    #preview svg {
+      width: 140px;
+      height: 140px;
+      display: block;
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 420px;
+      resize: vertical;
+      border: 1px solid #cfcfcf;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 16px;
+      line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #fafafa;
+    }
+
+    .btn-row {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      background: #111;
+      color: white;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel preview-panel">
+      <h2>SVG Preview</h2>
+      <div id="preview"></div>
+    </section>
+
+    <section class="panel source-panel">
+      <h2>SVG Source</h2>
+      <textarea id="svgOutput" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button id="downloadBtn">Download SVG</button>
+        <button id="refreshBtn">Regenerate</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function generateAlignedPixelLogoSVG() {
+      const unit = 12;
+
+      // 4 x 4 固定格網，全部對齊
+      // null 代表留白
+      const grid = [
+        ["#1f1111", "#575757", "#a9a9a9", null],
+        ["#4a4a4a", "#9a9a9a", "#dcdcdc", null],
+        ["#8d8d8d", "#d4d4d4", null,      "#a5a5a5"],
+        [null,      null,      null,      null]
+      ];
+
+      const rows = grid.length;
+      const cols = grid[0].length;
+
+      const rects = [];
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const fill = grid[row][col];
+          if (!fill) continue;
+
+          rects.push(
+            `<rect x="${col * unit}" y="${row * unit}" width="${unit}" height="${unit}" fill="${fill}" />`
+          );
+        }
+      }
+
+      const width = cols * unit;
+      const height = 3 * unit; // 只裁到有圖形的高度，不保留多餘底部留白
+
+      return `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" fill="none" shape-rendering="crispEdges">
+  ${rects.join("\n  ")}
+</svg>`.trim();
+    }
+
+    function renderSVG() {
+      const svgString = generateAlignedPixelLogoSVG();
+      document.getElementById("preview").innerHTML = svgString;
+      document.getElementById("svgOutput").value = svgString;
+      return svgString;
+    }
+
+    let currentSVG = renderSVG();
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      currentSVG = renderSVG();
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([currentSVG], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "aligned-pixel-grid-logo.svg";
+      link.click();
+
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
